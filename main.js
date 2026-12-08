@@ -61,9 +61,31 @@ function onScroll() {
     } else {
         header.classList.remove("scrolled");
     }
-    // الزرار العائم بيظهر بعد الهيرو بس
-    document.body.classList.toggle("fab-visible", window.scrollY > window.innerHeight * 0.7);
+    updateFab();
     ticking = false;
+}
+
+// الزرار العائم: بيظهر بعد الهيرو، وبيختفي في الأقسام اللي فيها أزرار وأرقام بنفسها
+const fabZones = document.querySelectorAll("#quote, #contact, .footer");
+let zoneInView = false;
+
+function updateFab() {
+    const pastHero = window.scrollY > window.innerHeight * 0.7;
+    document.body.classList.toggle("fab-visible", pastHero && !zoneInView);
+}
+
+if ("IntersectionObserver" in window && fabZones.length) {
+    const io = new IntersectionObserver(
+        (entries) => {
+            entries.forEach((entry) => {
+                entry.target.dataset.inview = entry.isIntersecting ? "1" : "";
+            });
+            zoneInView = Array.prototype.some.call(fabZones, (el) => el.dataset.inview === "1");
+            updateFab();
+        },
+        { rootMargin: "0px 0px -60px 0px", threshold: 0 }
+    );
+    fabZones.forEach((el) => io.observe(el));
 }
 
 window.addEventListener(
