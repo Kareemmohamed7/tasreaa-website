@@ -390,22 +390,20 @@
             <!-- فخ السبام: مش بيتشاف للمستخدم -->
             <input type="text" name="_honey" class="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
 
-            <button type="submit" class="quote-submit" id="submitBtn">
-                <span id="submitText">ابعت الطلب</span>
-                <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
-            </button>
+            <div class="form-actions">
+                <button type="button" class="quote-submit" id="sendWa">
+                    <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+                    <span>ابعت على واتساب</span>
+                </button>
+                <button type="button" class="quote-mail" id="sendMail">
+                    <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+                    <span>ابعت على الإيميل</span>
+                </button>
+            </div>
 
             <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+            <p class="form-hint">الطلب بيتبعت لـ a.shafek@tasrea.com على طول. لو الواتساب مش متاح عندك، زرار الإيميل بيجهّز نفس الرسالة.</p>
 
-            <div class="form-fallback" id="formFallback" hidden>
-                <p>لو الإرسال ماعادش يشتغل معاك، ابعت نفس الكلام على طول:</p>
-                <a class="fallback-btn wa" id="fallbackWa" href="https://wa.me/201044445031" target="_blank" rel="noopener">
-                    <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> ابعت على واتساب
-                </a>
-                <a class="fallback-btn mail" id="fallbackMail" href="mailto:a.shafek@tasrea.com">
-                    <i class="fa-solid fa-envelope" aria-hidden="true"></i> ابعت على الإيميل
-                </a>
-            </div>
         </form>
     </div>
 

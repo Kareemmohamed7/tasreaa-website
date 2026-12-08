@@ -1718,3 +1718,42 @@ iframe:focus-visible {
 .contact-list li a[dir="ltr"] {
     text-align: right;
 }
+
+/* أزرار إرسال الطلب */
+.form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.form-actions .quote-submit,
+.form-actions .quote-mail {
+    flex: 1 1 190px;
+}
+.quote-mail {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: #fff;
+    color: #222;
+    border: 1px solid #d5d5d5;
+    border-radius: 12px;
+    padding: 15px 20px;
+    font-size: 17px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: border-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
+}
+.quote-mail:hover {
+    background: #fff;
+    color: var(--bg-btn);
+    border-color: var(--bg-btn);
+    transform: translateY(-2px);
+}
+.form-hint {
+    margin-top: 10px;
+    font-size: 13.5px;
+    color: #777;
+    line-height: 1.7;
+}

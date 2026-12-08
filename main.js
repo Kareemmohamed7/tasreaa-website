@@ -84,21 +84,18 @@ if (yearEl) {
 
 // =========================================================
 //  نموذج طلب عرض السعر
-//  الإرسال على إيميل الشركة عن طريق FormSubmit (مجاني،
-//  ومحتاج تفعيل مرة واحدة على الإيميل). لو الإرسال وقع
-//  لأي سبب، المستخدم بيكمل على واتساب أو الإيميل على طول.
+//  الفورم بيجهّز الرسالة كاملة (اسم، موبايل، نوع الشغل،
+//  المكان، التفاصيل) وبعتها على واتساب الشركة بضغطة، أو
+//  على إيميل الشركة من برنامج الإيميل عند الزائر.
+//  مفيش أي خدمة خارجية ومفيش أي تفعيل مطلوب.
 // =========================================================
-const FORM_ENDPOINT = "https://formsubmit.co/ajax/a.shafek@tasrea.com";
 const COMPANY_WHATSAPP = "201044445031";
 const COMPANY_EMAIL = "a.shafek@tasrea.com";
 
 const form = document.getElementById("quoteForm");
 const statusEl = document.getElementById("formStatus");
-const fallbackEl = document.getElementById("formFallback");
-const fallbackWa = document.getElementById("fallbackWa");
-const fallbackMail = document.getElementById("fallbackMail");
-const submitBtn = document.getElementById("submitBtn");
-const submitText = document.getElementById("submitText");
+const sendWaBtn = document.getElementById("sendWa");
+const sendMailBtn = document.getElementById("sendMail");
 
 const fields = {
     name: { el: document.getElementById("name"), err: document.getElementById("nameErr") },
@@ -184,7 +181,7 @@ function showStatus(kind, text) {
     if (!statusEl) return;
     statusEl.textContent = text;
     statusEl.classList.remove("is-ok", "is-err");
-    statusEl.classList.add(kind === "ok" ? "is-ok" : "is-err");
+    if (kind) statusEl.classList.add(kind === "ok" ? "is-ok" : "is-err");
 }
 
 function buildMessageText() {
@@ -201,102 +198,48 @@ function buildMessageText() {
     return lines.join("\n");
 }
 
-// يجهّز بدائل الإرسال (واتساب + إيميل) بنفس بيانات الفورم
-function refreshFallbacks() {
-    const text = buildMessageText();
-    if (fallbackWa) {
-        fallbackWa.href = "https://wa.me/" + COMPANY_WHATSAPP + "?text=" + encodeURIComponent(text);
-    }
-    if (fallbackMail) {
-        const subject = "طلب عرض سعر — " + (fields.service.el.value || "الموقع");
-        fallbackMail.href =
-            "mailto:" + COMPANY_EMAIL + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(text);
-    }
-}
-
 Object.values(fields).forEach((f) => {
     if (!f.el) return;
-    const clear = () => {
-        setError(f, "");
-        refreshFallbacks();
-    };
+    const clear = () => setError(f, "");
     f.el.addEventListener("input", clear);
     f.el.addEventListener("change", clear);
-    f.el.addEventListener("blur", () => {
-        if (f.el.getAttribute("aria-invalid") === "true") refreshFallbacks();
-    });
 });
 
-function setLoading(isLoading) {
-    if (!submitBtn) return;
-    submitBtn.disabled = isLoading;
-    if (submitText) {
-        submitText.textContent = isLoading ? "بيتبعت..." : "ابعت الطلب";
-    }
+function botFilledHoneypot() {
+    const honey = form && form.querySelector('input[name="_honey"]');
+    return !!(honey && honey.value);
 }
+
+function sendToWhatsApp() {
+    if (!validate()) {
+        showStatus("err", "فيه بيانات ناقصة فوق، ظبطها وبعتها تاني.");
+        return;
+    }
+    if (botFilledHoneypot()) return;
+    const url = "https://wa.me/" + COMPANY_WHATSAPP + "?text=" + encodeURIComponent(buildMessageText());
+    window.open(url, "_blank", "noopener");
+    showStatus("ok", "جهّزنا طلبك على واتساب — دوس إرسال في الواتساب وهنرد عليك على طول.");
+}
+
+function sendToEmail() {
+    if (!validate()) {
+        showStatus("err", "فيه بيانات ناقصة فوق، ظبطها وبعتها تاني.");
+        return;
+    }
+    if (botFilledHoneypot()) return;
+    const subject = "طلب عرض سعر — " + (fields.service.el.value || "الموقع");
+    const href =
+        "mailto:" + COMPANY_EMAIL + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(buildMessageText());
+    window.location.href = href;
+    showStatus("ok", "فتحنا برنامج الإيميل عندك والرسالة جاهزة — دوس إرسال.");
+}
+
+if (sendWaBtn) sendWaBtn.addEventListener("click", sendToWhatsApp);
+if (sendMailBtn) sendMailBtn.addEventListener("click", sendToEmail);
 
 if (form) {
-    form.addEventListener("submit", async (e) => {
+    form.addEventListener("submit", (e) => {
         e.preventDefault();
-
-        const honey = form.querySelector('input[name="_honey"]');
-        if (honey && honey.value) {
-            // بوت — نسيب الشكل كأنه نجح من غير ما نبعت
-            showStatus("ok", "تم استلام طلبك، هنكلمك في أقرب وقت.");
-            return;
-        }
-
-        if (!validate()) {
-            showStatus("err", "فيه بيانات ناقصة فوق، ظبطها وبعتها تاني.");
-            return;
-        }
-
-        refreshFallbacks();
-        setLoading(true);
-        showStatus("ok", "");
-        statusEl.classList.remove("is-ok", "is-err");
-        statusEl.textContent = "";
-
-        const payload = {
-            name: fields.name.el.value.trim(),
-            phone: fields.phone.el.value.trim(),
-            email: fields.email.el.value.trim() || "—",
-            service: fields.service.el.value,
-            place: fields.place.el.value.trim(),
-            message: fields.message.el.value.trim(),
-            _subject: "طلب عرض سعر جديد من الموقع — " + fields.name.el.value.trim(),
-            _template: "table",
-            _captcha: "false",
-        };
-
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 15000);
-
-        try {
-            const res = await fetch(FORM_ENDPOINT, {
-                method: "POST",
-                headers: { "Content-Type": "application/json", Accept: "application/json" },
-                body: JSON.stringify(payload),
-                signal: controller.signal,
-            });
-            clearTimeout(timer);
-            if (!res.ok) throw new Error("HTTP " + res.status);
-
-            showStatus("ok", "تم استلام طلبك. هنكلمك على الرقم اللي كتبته في أقرب وقت.");
-            form.reset();
-            clearAllErrors();
-            if (fallbackEl) fallbackEl.hidden = true;
-        } catch (err) {
-            clearTimeout(timer);
-            showStatus(
-                "err",
-                "الإرسال مامشيش دلوقتي. بياناتك لسه في الفورم — ابعتهم على واتساب أو الإيميل من الأزرار اللي تحت."
-            );
-            if (fallbackEl) fallbackEl.hidden = false;
-        } finally {
-            setLoading(false);
-        }
+        sendToWhatsApp();
     });
 }
-
-refreshFallbacks();
