@@ -113,7 +113,7 @@ if (yearEl) {
 //  على إيميل الشركة من برنامج الإيميل عند الزائر.
 //  مفيش أي خدمة خارجية ومفيش أي تفعيل مطلوب.
 // =========================================================
-const COMPANY_WHATSAPP = "201044445031";
+const COMPANY_WHATSAPP = "201288883109";
 const COMPANY_EMAIL = "a.shafek@tasrea.com";
 
 const form = document.getElementById("quoteForm");
