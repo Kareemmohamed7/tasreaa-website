@@ -1679,11 +1679,11 @@ iframe:focus-visible {
         gap: 16px;
     }
     .contact-list li {
-        grid-template-columns: 22px 1fr;
-        row-gap: 2px;
+        grid-template-columns: 22px auto 1fr;
+        gap: 8px;
     }
     .contact-list li span {
-        display: none;
+        font-size: 12.5px;
     }
     .quote-submit {
         font-size: 16px;
