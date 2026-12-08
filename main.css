@@ -1757,3 +1757,16 @@ iframe:focus-visible {
     color: #777;
     line-height: 1.7;
 }
+
+/* الزرار العائم: بيظهر بعد ما الزائر يعدي الهيرو، عشان ميتغطاش على أرقام أو أزرار الهيرو */
+.fab-stack {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(12px);
+    transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s;
+}
+body.fab-visible .fab-stack {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}

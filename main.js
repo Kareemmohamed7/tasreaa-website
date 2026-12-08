@@ -61,6 +61,8 @@ function onScroll() {
     } else {
         header.classList.remove("scrolled");
     }
+    // الزرار العائم بيظهر بعد الهيرو بس
+    document.body.classList.toggle("fab-visible", window.scrollY > window.innerHeight * 0.7);
     ticking = false;
 }
 
